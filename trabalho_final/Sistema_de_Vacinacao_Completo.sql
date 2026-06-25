@@ -118,7 +118,8 @@ INSERT INTO Paciente (ID_Pessoa) VALUES
 (17), (18), (19), (20), (21), (22), (23), (24), (25), (26), (27), (28), (29), (30);
 
 -- Inserindo Vacinadores
-INSERT INTO Vacinador (ID_Pessoa, COREN) VALUES (6, 'CR123'), (7, 'CR124'), (16, 'CR125');
+INSERT INTO Vacinador (ID_Pessoa, COREN) VALUES 
+(6, 'CR123'), (7, 'CR124'), (16, 'CR125'), (5, 'CR126'), (9, 'CR127');
 
 -- Inserindo Fabricantes
 INSERT INTO Fabricante (Nome) VALUES 

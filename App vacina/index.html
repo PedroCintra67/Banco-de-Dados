@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VacinaDigital - Mobile</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #F8FAFC;
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --danger: #EF4444;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --white: #FFFFFF;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .status-bar {
+            height: 44px;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        header {
+            padding: 20px 24px 10px;
+            text-align: left;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .main-content {
+            padding: 0 24px 120px;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: #F1F5F9;
+            border: 2px solid transparent;
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background: var(--white);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-save { background: var(--primary); color: var(--white); }
+        .btn-save:active { transform: scale(0.98); }
+        .btn-pdf { background: #E2E8F0; color: var(--text-main); display: none; }
+
+        /* Patient Info Small Card */
+        .patient-summary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius-xl);
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .patient-summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .patient-name {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .patient-details {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* History Items */
+        .history-item {
+            background: var(--white);
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-circle {
+            width: 44px;
+            height: 44px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .item-info { flex: 1; }
+        .item-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+        .item-subtitle { font-size: 12px; color: var(--text-muted); }
+
+        .btn-delete {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            background: #FEE2E2;
+            color: var(--danger);
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .btn-delete:hover { opacity: 1; }
+
+        .empty-state { text-align: center; padding: 30px 20px; color: var(--text-muted); opacity: 0.6; }
+        .empty-state i { display: block; font-size: 32px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <div class="status-bar">
+        <span>9:41</span>
+        <div style="display: flex; gap: 6px;">
+            <i class="fas fa-signal"></i>
+            <i class="fas fa-wifi"></i>
+            <i class="fas fa-battery-full"></i>
+        </div>
+    </div>
+
+    <header>
+        <h1>VacinaDigital</h1>
+    </header>
+
+    <div class="main-content">
+        <!-- Patient Profile -->
+        <div id="patientProfile" class="card">
+            <div class="section-title">
+                <i class="fa-solid fa-user-circle" style="color: var(--primary)"></i>
+                Dados do Paciente
+            </div>
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <input type="text" id="p_nome" placeholder="Seu nome aqui">
+            </div>
+            <div class="form-group">
+                <label>CPF</label>
+                <input type="text" id="p_cpf" placeholder="000.000.000-00">
+            </div>
+            <button onclick="savePatient()" class="btn-save" style="margin-top: 10px;">
+                <i class="fa-solid fa-user-check"></i> Salvar Perfil
+            </button>
+        </div>
+
+        <!-- Displayed Patient Summary (Visible when saved) -->
+        <div id="patientSummary" class="patient-summary" style="display: none;">
+            <div class="patient-summary-top">
+                <span id="display_nome" class="patient-name">Nome do Paciente</span>
+                <i onclick="editPatient()" class="fa-solid fa-pen-to-square" style="cursor: pointer; opacity: 0.8;"></i>
+            </div>
+            <div id="display_details" class="patient-details">CPF: 000.000.000 | Nascto: --/--/----</div>
+        </div>
+
+        <!-- Add Vaccine Form -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fa-solid fa-plus-circle" style="color: var(--accent)"></i>
+                Nova Dose
+            </div>
+            <form id="vacinaForm">
+                <div class="form-group">
+                    <label>Unidade de Saúde</label>
+                    <input type="text" id="unidade" required>
+                </div>
+                <div class="form-group">
+                    <label>Vacina / Fabricante</label>
+                    <input type="text" id="vacina" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Dose</label>
+                        <select id="dose">
+                            <option>1a. Dose</option>
+                            <option>2a. Dose</option>
+                            <option>3a. Dose</option>
+                            <option>Reforço</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lote</label>
+                        <input type="text" id="lote">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Data da Aplicação</label>
+                    <input type="date" id="data" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-save"><i class="fa-solid fa-syringe"></i> Registrar Dose</button>
+                    <button type="button" id="downloadPDF" class="btn-pdf"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- History -->
+        <div id="history">
+            <div class="section-title">
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--secondary)"></i>
+                Histórico
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { jsPDF } = window.jspdf;
+    
+    // PATIENT LOGIC
+    function savePatient() {
+        const patient = {
+            nome: document.getElementById('p_nome').value,
+            cpf: document.getElementById('p_cpf').value
+        };
+        localStorage.setItem('paciente', JSON.stringify(patient));
+        updatePatientDisplay();
+    }
+
+    function updatePatientDisplay() {
+        const patient = JSON.parse(localStorage.getItem('paciente'));
+        if (patient && patient.nome) {
+            document.getElementById('patientProfile').style.display = 'none';
+            document.getElementById('patientSummary').style.display = 'flex';
+            document.getElementById('display_nome').innerText = patient.nome;
+            document.getElementById('display_details').innerText = `CPF: ${patient.cpf || 'Não informado'}`;
+        } else {
+            document.getElementById('patientProfile').style.display = 'block';
+            document.getElementById('patientSummary').style.display = 'none';
+        }
+    }
+
+    function editPatient() {
+        const patient = JSON.parse(localStorage.getItem('paciente'));
+        document.getElementById('p_nome').value = patient.nome;
+        document.getElementById('p_cpf').value = patient.cpf;
+        localStorage.removeItem('paciente');
+        updatePatientDisplay();
+    }
+
+    // VACINE LOGIC
+    const form = document.getElementById('vacinaForm');
+    const historyList = document.getElementById('historyList');
+    const pdfBtn = document.getElementById('downloadPDF');
+
+    window.onload = () => {
+        updatePatientDisplay();
+        displayHistory();
+    };
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const registro = {
+            id: Date.now(),
+            unidade: document.getElementById('unidade').value,
+            vacina: document.getElementById('vacina').value,
+            dose: document.getElementById('dose').value,
+            lote: document.getElementById('lote').value,
+            data: document.getElementById('data').value
+        };
+
+        let registros = JSON.parse(localStorage.getItem('vacinas') || '[]');
+        registros.unshift(registro);
+        localStorage.setItem('vacinas', JSON.stringify(registros));
+        displayHistory();
+        form.reset();
+    });
+
+    function deleteRecord(id) {
+        if(confirm("Deseja mesmo apagar este registro?")) {
+            let registros = JSON.parse(localStorage.getItem('vacinas') || '[]');
+            registros = registros.filter(r => r.id !== id);
+            localStorage.setItem('vacinas', JSON.stringify(registros));
+            displayHistory();
+        }
+    }
+
+    function displayHistory() {
+        let registros = JSON.parse(localStorage.getItem('vacinas') || '[]');
+        if (registros.length === 0) {
+            historyList.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i><p>Nenhuma dose registrada.</p></div>`;
+            pdfBtn.style.display = 'none';
+            return;
+        }
+        pdfBtn.style.display = 'flex';
+        historyList.innerHTML = registros.map(r => `
+            <div class="history-item">
+                <div class="icon-circle"><i class="fa-solid fa-shield"></i></div>
+                <div class="item-info">
+                    <div class="item-title">${r.vacina}</div>
+                    <div class="item-subtitle">${r.dose} | ${new Date(r.data).toLocaleDateString('pt-BR')}</div>
+                    <small class="item-subtitle">${r.unidade} | Lote: ${r.lote}</small>
+                </div>
+
+                <button onclick="deleteRecord(${r.id})" class="btn-delete"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        `).join('');
+    }
+
+    // PDF EXPORT
+    document.getElementById('downloadPDF').addEventListener('click', function() {
+        const doc = new jsPDF();
+        const patient = JSON.parse(localStorage.getItem('paciente')) || { nome: "Geral", cpf: "---" };
+        let registros = JSON.parse(localStorage.getItem('vacinas') || '[]');
+        
+        doc.setFontSize(24);
+        doc.setTextColor(59, 130, 246);
+        doc.text("Caderneta de Vacinação", 20, 30);
+        
+        doc.setFontSize(12);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`Paciente: ${patient.nome}`, 20, 45);
+        doc.text(`CPF: ${patient.cpf}`, 20, 52);
+        doc.line(20, 58, 190, 58);
+
+        let y = 70;
+        registros.forEach(r => {
+            if (y > 270) { doc.addPage(); y = 20; }
+            doc.setFontSize(14);
+            doc.text(`${r.vacina} (${r.dose})`, 20, y);
+            doc.setFontSize(10);
+            doc.text(`Data: ${new Date(r.data).toLocaleDateString('pt-BR')} | Unidade: ${r.unidade} | Lote: ${r.lote}`, 20, y + 6);
+            y += 20;
+        });
+
+        doc.save(`${patient.nome.replace(/\s+/g,'_')}_vacinas.pdf`);
+    });
+</script>
+
+</body>
+</html>
